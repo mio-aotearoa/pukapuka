@@ -1,0 +1,56 @@
+From 68b61986814d327a493f3d6e625187382025e042 Mon Sep 17 00:00:00 2001
+From: p <p@x>
+Date: Fri, 18 Dec 2026 23:00:46 +1100
+Subject: [PATCH] amazon-wario: add device support
+
+---
+ devices/amazon-wario/default.nix | 37 ++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+ create mode 100644 devices/amazon-wario/default.nix
+
+diff --git a/devices/amazon-wario/default.nix b/devices/amazon-wario/default.nix
+new file mode 100644
+index 0000000..9fabdb6
+--- /dev/null
++++ b/devices/amazon-wario/default.nix
+@@ -0,0 +1,37 @@
++{ config, lib, pkgs, ... }:
++
++{
++  mobile.device.name = "amazon-wario";
++  mobile.device.identity = {
++    name = "Kindle Paperwhite 3";
++    manufacturer = "Amazon";
++  };
++  mobile.device.supportLevel = "community";
++
++  mobile.hardware = {
++    # i.MX 6SoloLite (Freescale/NXP), single Cortex-A9 @ 1 GHz
++    soc = "freescale-imx6sl";
++    ram = 1024 * 0.5; # 512 MB
++    screen = {
++      width = 1072;
++      height = 1448;
++    };
++  };
++
++  # E-ink EPD panel; landscape-only handling lives in the GUI shell (WinkShell).
++  mobile.device.firmware = pkgs.linux-firmware;
++
++  # Kernel packaging is still required. The Nura project ships
++  # linux-amazon-wario (mainline 7.1.10) with the EPD/touchscreen/Wi-Fi
++  # support; port it here as ./kernel (see motorola-potter for the pattern).
++  # mobile.boot.stage-1.kernel = {
++  #   package = pkgs.callPackage ./kernel { };
++  #   modular = true;
++  # };
++
++  # Boot is chainloaded via stock u-boot (see Nura wiki); Mobile NixOS
++  # flashing/boot offsets TBD.
++  mobile.system.type = "u-boot";
++
++  mobile.quirks.supportsStage-0 = lib.mkDefault true;
++}
+-- 
+2.56.1
+
